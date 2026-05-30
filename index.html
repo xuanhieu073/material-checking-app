@@ -103,15 +103,15 @@
       }
 
       .tab-btn.admin-only {
-        display: none !important;
+        display: none;
       }
 
       .export-section.admin-only {
-        display: none !important; /* Force hide by default */
+        display: none; /* Force hide by default */
       }
 
       .tab-content.admin-only {
-        display: none !important; /* Force hide by default */
+        display: none; /* Force hide by default */
       }
 
       .tab-btn:hover {
@@ -716,8 +716,10 @@
           user.username || "User";
 
         // Show/hide admin-only elements
+        console.log("🚀 ~ checkAuth ~ user.role:", user.role);
         if (user.role === "admin") {
           document.querySelectorAll(".admin-only").forEach((el) => {
+            console.log("🚀 ~ checkAuth ~ el:", el);
             if (el.classList.contains("tab-btn")) {
               el.style.display = "flex"; // tab buttons are often flex containers
             } else if (el.classList.contains("export-section")) {
