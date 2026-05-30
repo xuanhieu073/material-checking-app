@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "maCode": "0123",
+    "soLuongNhap": 4000,
+    "soLuongKiemTra": 100,
+    "nhaCungCap": "samsung",
+    "ngayNhap": "2026-05-12",
+    "ngayKiemTra": "2026-05-12",
+    "tiLeLoi": 0,
+    "userId": 2,
+    "createdBy": "nva",
+    "createdAt": "2026-05-30T14:47:41.650Z"
+  },
+  {
+    "id": 2,
+    "maCode": "0123",
+    "soLuongNhap": 5000,
+    "soLuongKiemTra": 100,
+    "nhaCungCap": "samsung",
+    "ngayNhap": "2026-05-14",
+    "ngayKiemTra": "2026-05-15",
+    "tiLeLoi": 0,
+    "userId": 2,
+    "createdBy": "nva",
+    "createdAt": "2026-05-30T14:48:05.929Z"
+  },
+  {
+    "id": 3,
+    "maCode": "0123",
+    "soLuongNhap": 12300,
+    "soLuongKiemTra": 400,
+    "nhaCungCap": "sj",
+    "ngayNhap": "2026-05-15",
+    "ngayKiemTra": "2026-05-15",
+    "tiLeLoi": 0,
+    "userId": 2,
+    "createdBy": "nva",
+    "createdAt": "2026-05-30T14:48:43.482Z"
+  },
+  {
+    "id": 4,
+    "maCode": "0124",
+    "soLuongNhap": 5660,
+    "soLuongKiemTra": 124,
+    "nhaCungCap": "fsa",
+    "ngayNhap": "2026-05-14",
+    "ngayKiemTra": "2026-05-14",
+    "tiLeLoi": 2,
+    "userId": 2,
+    "createdBy": "nva",
+    "createdAt": "2026-05-30T14:49:21.811Z"
+  }
+]

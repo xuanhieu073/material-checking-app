@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "password": "$2a$10$D4XITvDtqbckA.7MaoImTeYIYQGtccVeSbXKr61Zl2LnWmZ8U7Dky",
+    "role": "admin",
+    "createdAt": "2026-05-30T14:40:17.984Z"
+  },
+  {
+    "id": 2,
+    "username": "nva",
+    "email": "nva@mail.com",
+    "password": "$2a$10$TI/KJ2fgjMpg52EnlQ/XUuhYKxluyGTRyb8zm/rNlA6bl9eka6tnS",
+    "role": "user",
+    "createdAt": "2026-05-30T14:43:38.970Z"
+  }
+]

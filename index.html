@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo Cáo Kiểm Tra Nguyên Liệu</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-content {
+        flex: 1;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .header p {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .user-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .logout-btn {
+        background: rgba(255, 255, 255, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+
+      .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .tabs {
+        display: flex;
+        border-bottom: 2px solid #e0e0e0;
+        background: #f8f9fa;
+        flex-wrap: wrap;
+      }
+
+      .tab-btn {
+        padding: 15px 25px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        color: #666;
+        transition: all 0.3s;
+        border-bottom: 3px solid transparent;
+      }
+
+      .tab-btn.admin-only {
+        display: none !important;
+      }
+
+      .export-section.admin-only {
+        display: none !important; /* Force hide by default */
+      }
+
+      .tab-content.admin-only {
+        display: none !important; /* Force hide by default */
+      }
+
+      .tab-btn:hover {
+        background: #e8e8e8;
+        color: #667eea;
+      }
+
+      .tab-btn.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .form-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border-left: 4px solid #667eea;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      input,
+      textarea,
+      select {
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: #f0f4ff;
+      }
+
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+      }
+
+      .btn-secondary:hover {
+        background: #d0d0d0;
+      }
+
+      .btn-danger {
+        background: #ff6b6b;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #ff5252;
+      }
+
+      .table-section {
+        margin-top: 30px;
+      }
+
+      .table-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 20px;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 10px;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+      }
+
+      thead {
+        background: #667eea;
+        color: white;
+      }
+
+      th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      td {
+        padding: 15px;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 14px;
+      }
+
+      tbody tr:hover {
+        background: #f5f5f5;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #fafafa;
+      }
+
+      .action-btn {
+        padding: 8px 12px;
+        margin: 0 5px;
+        font-size: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .edit-btn {
+        background: #4caf50;
+        color: white;
+      }
+
+      .edit-btn:hover {
+        background: #45a049;
+      }
+
+      .delete-btn {
+        background: #ff6b6b;
+        color: white;
+      }
+
+      .delete-btn:hover {
+        background: #ff5252;
+      }
+
+      .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        font-size: 16px;
+      }
+
+      .message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        display: none;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+        display: block;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        display: block;
+      }
+
+      .export-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .stat-card h3 {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+
+      .stat-card .value {
+        font-size: 32px;
+        font-weight: bold;
+      }
+
+      .analysis-filters {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+
+      .analysis-filters .form-group {
+        min-width: 150px;
+      }
+
+      .chart-container {
+        position: relative;
+        height: 400px;
+        margin-bottom: 40px;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .chart-container {
+          height: 300px;
+        }
+      }
+
+      .mini-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .mini-stat {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 6px;
+        text-align: center;
+      }
+
+      .mini-stat label {
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 5px;
+        font-size: 12px;
+      }
+
+      .mini-stat .value {
+        font-size: 24px;
+        font-weight: bold;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="header-content">
+          <h1>📋 Báo Cáo Kiểm Tra Nguyên Liệu Đầu Vào</h1>
+          <p>Quản lý, phân tích và xuất dữ liệu kiểm tra nguyên liệu</p>
+        </div>
+        <div class="user-info">
+          <div class="user-badge">👤 <span id="username">User</span></div>
+          <button class="logout-btn" onclick="handleLogout()">
+            🔒 Đăng Xuất
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('input')">
+          📝 Nhập Liệu
+        </button>
+        <button class="tab-btn" onclick="switchTab('data')">📊 Dữ Liệu</button>
+        <button class="tab-btn admin-only" onclick="switchTab('analysis')">
+          📈 Phân Tích
+        </button>
+      </div>
+
+      <!-- Tab 1: Nhập Liệu -->
+      <div id="input" class="tab-content active">
+        <div class="content">
+          <div id="message" class="message"></div>
+
+          <div class="form-section">
+            <h2 style="margin-bottom: 20px; color: #333">
+              Nhập Thông Tin Kiểm Tra
+            </h2>
+
+            <form id="materialForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="maCode">Mã Code *</label>
+                  <input type="text" id="maCode" name="maCode" required />
+                </div>
+                <div class="form-group">
+                  <label for="soLuongNhap">Số Lượng Nhập *</label>
+                  <input
+                    type="number"
+                    id="soLuongNhap"
+                    name="soLuongNhap"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="soLuongKiemTra">Số Lượng Kiểm Tra *</label>
+                  <input
+                    type="number"
+                    id="soLuongKiemTra"
+                    name="soLuongKiemTra"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="nhaCungCap">Nhà Cung Cấp *</label>
+                  <input
+                    type="text"
+                    id="nhaCungCap"
+                    name="nhaCungCap"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="ngayNhap">Ngày Nhập *</label>
+                  <input type="date" id="ngayNhap" name="ngayNhap" required />
+                </div>
+                <div class="form-group">
+                  <label for="ngayKiemTra">Ngày Kiểm Tra *</label>
+                  <input
+                    type="date"
+                    id="ngayKiemTra"
+                    name="ngayKiemTra"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="tiLeLoi">Tỉ Lệ Lỗi (%) *</label>
+                  <input
+                    type="number"
+                    id="tiLeLoi"
+                    name="tiLeLoi"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="button-group">
+                <button type="submit" class="btn-primary" id="submitBtn">
+                  ✓ Thêm/Cập Nhật
+                </button>
+                <button type="reset" class="btn-secondary">
+                  ↻ Xóa Dữ Liệu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Dữ Liệu -->
+      <div id="data" class="tab-content">
+        <div class="content">
+          <div id="message2" class="message"></div>
+
+          <!-- Thống kê -->
+          <div class="stats" id="stats" style="display: none">
+            <div class="stat-card">
+              <h3>Tổng Số Bản Ghi</h3>
+              <div class="value" id="totalRecords">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Tổng Số Lượng Nhập</h3>
+              <div class="value" id="totalInputQty">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Tỉ Lệ Lỗi Trung Bình</h3>
+              <div class="value" id="avgErrorRate">0%</div>
+            </div>
+          </div>
+
+          <!-- Nút xuất Excel -->
+          <div class="export-section admin-only">
+            <button
+              class="btn-primary"
+              id="exportBtn"
+              onclick="exportToExcel()"
+            >
+              📥 Xuất Excel
+            </button>
+            <button class="btn-danger" id="clearBtn" onclick="clearAllData()">
+              🗑️ Xóa Tất Cả
+            </button>
+          </div>
+
+          <!-- Bảng dữ liệu -->
+          <div class="table-section">
+            <h2>Danh Sách Kiểm Tra</h2>
+            <div class="table-wrapper">
+              <table id="dataTable">
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Mã Code</th>
+                    <th>Số Lượng Nhập</th>
+                    <th>Số Lượng Kiểm Tra</th>
+                    <th>Nhà Cung Cấp</th>
+                    <th>Ngày Nhập</th>
+                    <th>Ngày Kiểm Tra</th>
+                    <th>Tỉ Lệ Lỗi (%)</th>
+                    <th>Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+                  <tr>
+                    <td colspan="9" class="no-data">Chưa có dữ liệu</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Phân Tích -->
+      <div id="analysis" class="tab-content admin-only">
+        <div class="content">
+          <div class="form-section">
+            <h2 style="margin-bottom: 20px; color: #333">Phân Tích Báo Cáo</h2>
+
+            <div class="analysis-filters">
+              <div class="form-group">
+                <label for="analysisType">Loại Phân Tích</label>
+                <select id="analysisType" onchange="updateAnalysis()">
+                  <option value="week">Theo Tuần</option>
+                  <option value="month">Theo Tháng</option>
+                  <option value="year">Theo Năm</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="analysisDate">Từ Ngày</label>
+                <input
+                  type="date"
+                  id="analysisDate"
+                  onchange="updateAnalysis()"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Stats -->
+          <div class="mini-stats" id="miniStats"></div>
+
+          <!-- Charts -->
+          <div class="charts-grid">
+            <div class="chart-container">
+              <div class="chart-title">📊 Số Lượng Nhập Theo Thời Gian</div>
+              <canvas id="qtyChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-title">📈 Tỉ Lệ Lỗi Theo Thời Gian</div>
+              <canvas id="errorChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-title">🏢 Phân Bố Theo Nhà Cung Cấp</div>
+              <canvas id="supplierChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-title">📉 Tỉ Lệ Lỗi Nhà Cung Cấp</div>
+              <canvas id="supplierErrorChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:3000/api";
+      let data = [];
+      let editingId = null;
+      let charts = {};
+
+      // Get auth token
+      function getToken() {
+        return localStorage.getItem("token");
+      }
+
+      // Check authentication
+      function checkAuth() {
+        const token = getToken();
+        if (!token) {
+          window.location.href = "login.html";
+          return false;
+        }
+
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        document.getElementById("username").textContent =
+          user.username || "User";
+
+        // Show/hide admin-only elements
+        if (user.role === "admin") {
+          document.querySelectorAll(".admin-only").forEach((el) => {
+            if (el.classList.contains("tab-btn")) {
+              el.style.display = "flex"; // tab buttons are often flex containers
+            } else if (el.classList.contains("export-section")) {
+              el.style.display = "flex"; // export section is a flex container
+            } else if (el.classList.contains("tab-content")) {
+              el.style.display = "block"; // tab content is typically block
+            } else {
+              el.style.display = "block"; // default to block
+            }
+          });
+        } else {
+          document
+            .querySelectorAll(".admin-only")
+            .forEach((el) => (el.style.display = "none"));
+        }
+
+        return true;
+      }
+
+      // API call with auth
+      async function apiCall(endpoint, method = "GET", body = null) {
+        const options = {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`,
+          },
+        };
+
+        if (body) {
+          options.body = JSON.stringify(body);
+        }
+
+        try {
+          const response = await fetch(`${API_URL}${endpoint}`, options);
+          const data = await response.json();
+
+          if (response.status === 401) {
+            localStorage.clear();
+            window.location.href = "login.html";
+          }
+
+          return { ok: response.ok, status: response.status, data };
+        } catch (error) {
+          return { ok: false, error: error.message };
+        }
+      }
+
+      // Logout
+      function handleLogout() {
+        if (confirm("Bạn có chắc muốn đăng xuất?")) {
+          localStorage.clear();
+          window.location.href = "login.html";
+        }
+      }
+
+      // Load data
+      async function loadData() {
+        const result = await apiCall("/materials");
+        if (result.ok) {
+          data = result.data.data;
+          renderTable();
+          updateStats();
+        } else {
+          showMessage("Lỗi tải dữ liệu", "error", "message2");
+        }
+      }
+
+      // Switch Tab
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-content").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        document.getElementById(tabName).classList.add("active");
+        event.target.classList.add("active");
+
+        if (tabName === "analysis") {
+          setTimeout(() => {
+            updateAnalysis();
+          }, 100);
+        }
+      }
+
+      // Submit form
+      document
+        .getElementById("materialForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = {
+            maCode: document.getElementById("maCode").value,
+            soLuongNhap: parseFloat(
+              document.getElementById("soLuongNhap").value,
+            ),
+            soLuongKiemTra: parseFloat(
+              document.getElementById("soLuongKiemTra").value,
+            ),
+            nhaCungCap: document.getElementById("nhaCungCap").value,
+            ngayNhap: document.getElementById("ngayNhap").value,
+            ngayKiemTra: document.getElementById("ngayKiemTra").value,
+            tiLeLoi: parseFloat(document.getElementById("tiLeLoi").value),
+          };
+
+          const btn = document.getElementById("submitBtn");
+          btn.disabled = true;
+          btn.textContent = "⏳ Đang xử lý...";
+
+          if (editingId) {
+            const result = await apiCall(
+              `/materials/${editingId}`,
+              "PUT",
+              formData,
+            );
+            if (result.ok) {
+              showMessage("✓ Cập nhật thành công", "success", "message");
+            } else {
+              showMessage("✗ Lỗi cập nhật", "error", "message");
+            }
+            editingId = null;
+          } else {
+            const result = await apiCall("/materials", "POST", formData);
+            if (result.ok) {
+              showMessage("✓ Thêm thành công", "success", "message");
+            } else {
+              showMessage("✗ Lỗi thêm dữ liệu", "error", "message");
+            }
+          }
+
+          document.getElementById("materialForm").reset();
+          btn.disabled = false;
+          btn.textContent = "✓ Thêm/Cập Nhật";
+
+          loadData();
+        });
+
+      // Render table
+      function renderTable() {
+        const tbody = document.getElementById("tableBody");
+
+        if (data.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="9" class="no-data">Chưa có dữ liệu</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data
+          .map(
+            (item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.maCode}</td>
+                    <td>${item.soLuongNhap.toLocaleString()}</td>
+                    <td>${item.soLuongKiemTra.toLocaleString()}</td>
+                    <td>${item.nhaCungCap}</td>
+                    <td>${new Date(item.ngayNhap).toLocaleDateString("vi-VN")}</td>
+                    <td>${new Date(item.ngayKiemTra).toLocaleDateString("vi-VN")}</td>
+                    <td>${item.tiLeLoi.toFixed(2)}%</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editRow(${item.id})">Sửa</button>
+                        <button class="action-btn delete-btn" onclick="deleteRow(${item.id})">Xóa</button>
+                    </td>
+                </tr>
+            `,
+          )
+          .join("");
+      }
+
+      // Edit row
+      function editRow(id) {
+        const item = data.find((d) => d.id === id);
+        if (!item) return;
+
+        document.getElementById("maCode").value = item.maCode;
+        document.getElementById("soLuongNhap").value = item.soLuongNhap;
+        document.getElementById("soLuongKiemTra").value = item.soLuongKiemTra;
+        document.getElementById("nhaCungCap").value = item.nhaCungCap;
+        document.getElementById("ngayNhap").value = item.ngayNhap;
+        document.getElementById("ngayKiemTra").value = item.ngayKiemTra;
+        document.getElementById("tiLeLoi").value = item.tiLeLoi;
+
+        editingId = id;
+        switchTab("input");
+        document.getElementById("maCode").focus();
+      }
+
+      // Delete row
+      async function deleteRow(id) {
+        if (confirm("Bạn có chắc muốn xóa?")) {
+          const result = await apiCall(`/materials/${id}`, "DELETE");
+          if (result.ok) {
+            showMessage("✓ Xóa thành công", "success", "message2");
+            loadData();
+          } else {
+            showMessage("✗ Lỗi xóa", "error", "message2");
+          }
+        }
+      }
+
+      // Clear all
+      async function clearAllData() {
+        if (confirm("Xóa tất cả dữ liệu?")) {
+          const deletePromises = data.map((item) =>
+            apiCall(`/materials/${item.id}`, "DELETE"),
+          );
+          await Promise.all(deletePromises);
+          showMessage("✓ Xóa tất cả thành công", "success", "message2");
+          loadData();
+        }
+      }
+
+      // Update stats
+      function updateStats() {
+        if (data.length === 0) {
+          document.getElementById("stats").style.display = "none";
+          return;
+        }
+
+        document.getElementById("stats").style.display = "grid";
+        document.getElementById("totalRecords").textContent = data.length;
+
+        const totalQty = data.reduce((sum, item) => sum + item.soLuongNhap, 0);
+        document.getElementById("totalInputQty").textContent =
+          totalQty.toLocaleString();
+
+        const avgError =
+          data.reduce((sum, item) => sum + item.tiLeLoi, 0) / data.length;
+        document.getElementById("avgErrorRate").textContent =
+          avgError.toFixed(2) + "%";
+      }
+
+      // Show message
+      function showMessage(text, type, elementId = "message") {
+        const msgEl = document.getElementById(elementId);
+        if (msgEl) {
+          msgEl.textContent = text;
+          msgEl.className = `message ${type}`;
+          setTimeout(() => {
+            msgEl.className = "message";
+          }, 3000);
+        }
+      }
+
+      // Export Excel
+      async function exportToExcel() {
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        if (user.role !== "admin") {
+          showMessage("Chỉ admin mới có quyền xuất Excel", "error", "message2");
+          return;
+        }
+
+        showMessage("⏳ Đang tạo file Excel...", "success", "message2");
+
+        try {
+          const token = getToken();
+          if (!token) {
+            showMessage(
+              "Lỗi: Không tìm thấy token xác thực.",
+              "error",
+              "message2",
+            );
+            return;
+          }
+
+          const response = await fetch(`${API_URL}/admin/materials/export`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `BaoCaoNguyenLieu_${new Date().toLocaleDateString("vi-VN").replace(/\//g, "-")}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            showMessage("✓ Xuất Excel thành công", "success", "message2");
+          } else {
+            const errorData = await response.json();
+            showMessage(
+              "✗ Lỗi xuất Excel: " + (errorData.error || response.statusText),
+              "error",
+              "message2",
+            );
+          }
+        } catch (error) {
+          showMessage(
+            "✗ Lỗi kết nối đến server: " + error.message,
+            "error",
+            "message2",
+          );
+        }
+      }
+
+      // Analytics functions (similar to before)
+      function getDateRange(type, fromDate) {
+        const today = new Date(fromDate || new Date());
+        let start,
+          end,
+          labels = [];
+
+        if (type === "week") {
+          const dayOfWeek = today.getDay();
+          const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+          start = new Date(today.setDate(diff));
+
+          for (let i = 0; i < 7; i++) {
+            labels.push(`Thứ ${i + 2}`);
+          }
+
+          end = new Date(start);
+          end.setDate(end.getDate() + 6);
+        } else if (type === "month") {
+          start = new Date(today.getFullYear(), today.getMonth(), 1);
+          end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+          for (let i = 1; i <= end.getDate(); i++) {
+            labels.push(`Ngày ${i}`);
+          }
+        } else {
+          start = new Date(today.getFullYear(), 0, 1);
+          end = new Date(today.getFullYear(), 11, 31);
+          labels = [
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5",
+            "T6",
+            "T7",
+            "T8",
+            "T9",
+            "T10",
+            "T11",
+            "T12",
+          ];
+        }
+
+        return { start, end, labels, type };
+      }
+
+      function groupDataByPeriod(type, fromDate) {
+        const range = getDateRange(type, fromDate);
+        const grouped = {};
+
+        range.labels.forEach((label) => {
+          grouped[label] = { qty: 0, error: 0, count: 0 };
+        });
+
+        data.forEach((item) => {
+          const itemDate = new Date(item.ngayKiemTra);
+
+          if (itemDate >= range.start && itemDate <= range.end) {
+            let label = "";
+
+            if (type === "week") {
+              const dayOfWeek = itemDate.getDay();
+              label = `Thứ ${dayOfWeek > 0 ? dayOfWeek + 1 : 2}`;
+            } else if (type === "month") {
+              label = `Ngày ${itemDate.getDate()}`;
+            } else {
+              const months = [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6",
+                "T7",
+                "T8",
+                "T9",
+                "T10",
+                "T11",
+                "T12",
+              ];
+              label = months[itemDate.getMonth()];
+            }
+
+            if (grouped[label]) {
+              grouped[label].qty += item.soLuongNhap;
+              grouped[label].error += item.tiLeLoi;
+              grouped[label].count += 1;
+            }
+          }
+        });
+
+        return { grouped, labels: range.labels };
+      }
+
+      function updateAnalysis() {
+        if (data.length === 0) {
+          showMessage("Chưa có dữ liệu", "error", "message2");
+          return;
+        }
+
+        const type = document.getElementById("analysisType").value;
+        const fromDate = document.getElementById("analysisDate").value;
+        const { grouped, labels } = groupDataByPeriod(type, fromDate);
+
+        const qtyData = labels.map((label) => grouped[label]?.qty || 0);
+        const errorData = labels.map((label) =>
+          grouped[label].count > 0
+            ? grouped[label].error / grouped[label].count
+            : 0,
+        );
+
+        updateQtyChart(labels, qtyData);
+        updateErrorChart(labels, errorData);
+        updateSupplierCharts();
+        updateMiniStats(grouped);
+      }
+
+      function updateMiniStats(grouped) {
+        const stats = document.getElementById("miniStats");
+        const values = Object.values(grouped);
+
+        const totalQty = values.reduce((sum, v) => sum + v.qty, 0);
+        const totalRecords = values.reduce((sum, v) => sum + v.count, 0);
+        const avgError =
+          totalRecords > 0
+            ? values.reduce((sum, v) => sum + v.error, 0) / totalRecords
+            : 0;
+
+        stats.innerHTML = `
+                <div class="mini-stat">
+                    <label>Tổng Số Lượng</label>
+                    <div class="value">${totalQty.toLocaleString()}</div>
+                </div>
+                <div class="mini-stat">
+                    <label>Số Bản Ghi</label>
+                    <div class="value">${totalRecords}</div>
+                </div>
+                <div class="mini-stat">
+                    <label>Tỉ Lệ Lỗi TB</label>
+                    <div class="value">${avgError.toFixed(2)}%</div>
+                </div>
+            `;
+      }
+
+      function updateQtyChart(labels, data) {
+        const ctx = document.getElementById("qtyChart");
+        if (charts.qtyChart) charts.qtyChart.destroy();
+
+        charts.qtyChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Số Lượng Nhập",
+                data: data,
+                backgroundColor: "rgba(102, 126, 234, 0.7)",
+                borderColor: "rgba(102, 126, 234, 1)",
+                borderWidth: 2,
+                borderRadius: 5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+      }
+
+      function updateErrorChart(labels, data) {
+        const ctx = document.getElementById("errorChart");
+        if (charts.errorChart) charts.errorChart.destroy();
+
+        charts.errorChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Tỉ Lệ Lỗi (%)",
+                data: data,
+                borderColor: "rgba(255, 107, 107, 1)",
+                backgroundColor: "rgba(255, 107, 107, 0.1)",
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+          },
+        });
+      }
+
+      function updateSupplierCharts() {
+        const suppliers = {};
+        data.forEach((item) => {
+          if (!suppliers[item.nhaCungCap]) {
+            suppliers[item.nhaCungCap] = { qty: 0, error: 0, count: 0 };
+          }
+          suppliers[item.nhaCungCap].qty += item.soLuongNhap;
+          suppliers[item.nhaCungCap].error += item.tiLeLoi;
+          suppliers[item.nhaCungCap].count += 1;
+        });
+
+        const labels = Object.keys(suppliers);
+        const qtyData = labels.map((s) => suppliers[s].qty);
+        const errorData = labels.map((s) =>
+          suppliers[s].count > 0 ? suppliers[s].error / suppliers[s].count : 0,
+        );
+
+        updateSupplierQtyChart(labels, qtyData);
+        updateSupplierErrorChart(labels, errorData);
+      }
+
+      function updateSupplierQtyChart(labels, data) {
+        const ctx = document.getElementById("supplierChart");
+        if (charts.supplierChart) charts.supplierChart.destroy();
+
+        const colors = [
+          "rgba(102, 126, 234, 0.7)",
+          "rgba(118, 75, 162, 0.7)",
+          "rgba(76, 175, 80, 0.7)",
+          "rgba(255, 193, 7, 0.7)",
+          "rgba(255, 152, 0, 0.7)",
+          "rgba(244, 67, 54, 0.7)",
+        ];
+
+        charts.supplierChart = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: labels,
+            datasets: [
+              { data: data, backgroundColor: colors.slice(0, labels.length) },
+            ],
+          },
+          options: { responsive: true, maintainAspectRatio: false },
+        });
+      }
+
+      function updateSupplierErrorChart(labels, data) {
+        const ctx = document.getElementById("supplierErrorChart");
+        if (charts.supplierErrorChart) charts.supplierErrorChart.destroy();
+
+        charts.supplierErrorChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Tỉ Lệ Lỗi TB (%)",
+                data: data,
+                backgroundColor: "rgba(255, 107, 107, 0.7)",
+                borderColor: "rgba(255, 107, 107, 1)",
+                borderWidth: 2,
+                borderRadius: 5,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { beginAtZero: true, max: 100 } },
+          },
+        });
+      }
+
+      // Initialize
+      window.addEventListener("load", () => {
+        if (checkAuth()) {
+          loadData();
+          document.getElementById("analysisDate").valueAsDate = new Date();
+        }
+      });
+    </script>
+  </body>
+</html>
