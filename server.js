@@ -115,6 +115,7 @@ function authMiddleware(req, res, next) {
 
 // Middleware to require admin role
 function adminMiddleware(req, res, next) {
+  console.log("🚀 ~ adminMiddleware ~ req.user.role:", req.user.role);
   if (req.user.role !== "admin") {
     return res.status(403).json({ error: "Chỉ admin mới có quyền truy cập" });
   }
@@ -283,9 +284,17 @@ app.post("/api/materials", authMiddleware, (req, res) => {
 app.get("/api/materials", authMiddleware, (req, res) => {
   try {
     const materials = readMaterials();
+    let filteredMeterials;
+    if (req.user.role !== "admin") {
+      filteredMeterials = materials.filter(
+        (material) => material.userId === req.user.id,
+      );
+    } else {
+      filteredMeterials = materials;
+    }
     res.json({
-      data: materials,
-      total: materials.length,
+      data: filteredMeterials,
+      total: filteredMeterials.length,
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -337,17 +346,35 @@ app.put("/api/materials/:id", authMiddleware, (req, res) => {
 });
 
 // Xóa dữ liệu
-app.delete("/api/materials/:id", authMiddleware, (req, res) => {
-  try {
-    const { id } = req.params;
-    const materials = readMaterials();
-    const filteredMaterials = materials.filter((m) => m.id !== parseInt(id));
+app.delete(
+  "/api/materials/:id",
+  authMiddleware,
+  adminMiddleware,
+  (req, res) => {
+    try {
+      const { id } = req.params;
+      const materials = readMaterials();
+      const filteredMaterials = materials.filter((m) => m.id !== parseInt(id));
 
-    if (filteredMaterials.length === materials.length) {
-      return res.status(404).json({ error: "Không tìm thấy dữ liệu" });
+      if (filteredMaterials.length === materials.length) {
+        return res.status(404).json({ error: "Không tìm thấy dữ liệu" });
+      }
+
+      writeMaterials(filteredMaterials);
+
+      res.json({
+        message: "✓ Xóa dữ liệu thành công",
+      });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
+  },
+);
 
-    writeMaterials(filteredMaterials);
+// Xóa toan bo du lieu
+app.delete("/api/materials", authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    writeMaterials([]);
 
     res.json({
       message: "✓ Xóa dữ liệu thành công",
@@ -424,36 +451,43 @@ app.get(
 );
 
 // Xóa tài khoản (admin only)
-app.delete("/api/admin/users/:id", authMiddleware, (req, res) => {
-  try {
-    if (req.user.role !== "admin") {
-      return res.status(403).json({ error: "Chỉ admin mới có quyền truy cập" });
+app.delete(
+  "/api/admin/users/:id",
+  authMiddleware,
+  adminMiddleware,
+  (req, res) => {
+    try {
+      if (req.user.role !== "admin") {
+        return res
+          .status(403)
+          .json({ error: "Chỉ admin mới có quyền truy cập" });
+      }
+
+      const userId = parseInt(req.params.id);
+
+      if (userId === 1) {
+        return res
+          .status(400)
+          .json({ error: "Không thể xóa tài khoản admin gốc" });
+      }
+
+      const users = readUsers();
+      const filteredUsers = users.filter((u) => u.id !== userId);
+
+      if (filteredUsers.length === users.length) {
+        return res.status(404).json({ error: "Không tìm thấy tài khoản" });
+      }
+
+      writeUsers(filteredUsers);
+
+      res.json({
+        message: "✓ Xóa tài khoản thành công",
+      });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
-
-    const userId = parseInt(req.params.id);
-
-    if (userId === 1) {
-      return res
-        .status(400)
-        .json({ error: "Không thể xóa tài khoản admin gốc" });
-    }
-
-    const users = readUsers();
-    const filteredUsers = users.filter((u) => u.id !== userId);
-
-    if (filteredUsers.length === users.length) {
-      return res.status(404).json({ error: "Không tìm thấy tài khoản" });
-    }
-
-    writeUsers(filteredUsers);
-
-    res.json({
-      message: "✓ Xóa tài khoản thành công",
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+  },
+);
 
 // Reset password (admin only)
 app.post("/api/admin/users/:id/reset-password", authMiddleware, (req, res) => {

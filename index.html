@@ -125,11 +125,11 @@
       }
 
       .tab-content {
-        display: none;
+        display: none !important;
       }
 
       .tab-content.active {
-        display: block;
+        display: block !important;
         animation: fadeIn 0.3s ease-in;
       }
 
@@ -716,10 +716,8 @@
           user.username || "User";
 
         // Show/hide admin-only elements
-        console.log("🚀 ~ checkAuth ~ user.role:", user.role);
         if (user.role === "admin") {
           document.querySelectorAll(".admin-only").forEach((el) => {
-            console.log("🚀 ~ checkAuth ~ el:", el);
             if (el.classList.contains("tab-btn")) {
               el.style.display = "flex"; // tab buttons are often flex containers
             } else if (el.classList.contains("export-section")) {
@@ -925,11 +923,18 @@
       // Clear all
       async function clearAllData() {
         if (confirm("Xóa tất cả dữ liệu?")) {
-          const deletePromises = data.map((item) =>
-            apiCall(`/materials/${item.id}`, "DELETE"),
-          );
-          await Promise.all(deletePromises);
-          showMessage("✓ Xóa tất cả thành công", "success", "message2");
+          const response = await apiCall(`/materials`, "DELETE");
+          if (response.ok) {
+            showMessage("✓ Xóa tất cả thành công", "success", "message2");
+            loadData();
+          } else {
+            const errorData = await response.data;
+            showMessage(
+              "✗ Lỗi xóa " + (errorData.error || response.statusText),
+              "error",
+              "message2",
+            );
+          }
           loadData();
         }
       }
